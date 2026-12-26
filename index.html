@@ -55,6 +55,22 @@
       border: 2px solid var(--border); background: #fff; font-weight: 700; cursor: pointer;
     }
     .opt.active { border-color: var(--blue); background: #e0f2fe; color: var(--blue-dark); }
+    .formula-box {
+      margin-top: 8px; padding: 12px; border-radius: 12px;
+      background: var(--soft); border: 1px solid var(--border);
+    }
+    .formula-select {
+      width: 100%; padding: 9px 12px; border-radius: 10px;
+      border: 2px solid var(--border); background: #fff; font-weight: 700; color: var(--ink);
+      margin-bottom: 10px;
+    }
+    .formula-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      padding: 6px 10px; border-radius: 999px; border: 1.5px solid var(--border);
+      background: #fff; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .chip.active { border-color: var(--green); background: #dcfce7; color: var(--green-dark); }
+    .formula-note { font-size: 12px; color: var(--muted); margin-top: 8px; }
     .stats { display: flex; gap: 12px; margin-top: 8px; flex-wrap: wrap; }
     .stat { background: var(--soft); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; flex: 1; }
     .stat small { color: var(--muted); display: block; }
@@ -132,15 +148,15 @@
       <div class="grid-2">
         <div>
           <h2>Изберете ниво</h2>
-          <button type="button" class="level-btn active" data-level="1" onclick="setLevel(1)">
+          <button type="button" class="level-btn" data-level="1" onclick="setLevel(1)">
             <strong>Ниво 1: Без формули</strong>
             <span>Директно соробан смятане (без 6-3 и преминаване през 5/10)</span>
           </button>
           <button type="button" class="level-btn" data-level="2" onclick="setLevel(2)">
-            <strong>Ниво 2: Малки приятели</strong>
+            <strong>Ниво 2: Братя</strong>
             <span>Формули с помощта на 5 (+ / -)</span>
           </button>
-          <button type="button" class="level-btn" data-level="3" onclick="setLevel(3)">
+          <button type="button" class="level-btn active" data-level="3" onclick="setLevel(3)">
             <strong>Ниво 3: Големи приятели</strong>
             <span>Формули с помощта на 10</span>
           </button>
@@ -157,12 +173,25 @@
 
         <div>
           <h2>Настройки на играта</h2>
+          <div class="group" id="formula-group">
+            <label>Формули (за нива 2, 3 и 4)</label>
+            <div class="row">
+              <button type="button" class="opt" data-mode="all" onclick="setFormulaMode('all')">Всички формули</button>
+              <button type="button" class="opt active" data-mode="custom" onclick="setFormulaMode('custom')">Избор на формули</button>
+            </div>
+            <div class="formula-box" id="formula-custom-box">
+              <select id="formula-dropdown" class="formula-select" onchange="onFormulaDropdownChange(this.value)"><option value="">— Избери формула от падащото меню (добавя/маха) —</option><option value="+9">+9 (избрана)</option><option value="+8">+8 (избрана)</option><option value="+7">+7 (избрана)</option><option value="+6">+6 (неизбрана)</option><option value="+5">+5 (неизбрана)</option><option value="+4">+4 (неизбрана)</option><option value="+3">+3 (неизбрана)</option><option value="+2">+2 (неизбрана)</option><option value="+1">+1 (неизбрана)</option><option value="-9">-9 (неизбрана)</option><option value="-8">-8 (неизбрана)</option><option value="-7">-7 (неизбрана)</option><option value="-6">-6 (неизбрана)</option><option value="-5">-5 (неизбрана)</option><option value="-4">-4 (избрана)</option><option value="-3">-3 (неизбрана)</option><option value="-2">-2 (избрана)</option><option value="-1">-1 (неизбрана)</option></select>
+              <div class="formula-chips" id="formula-chips"><button type="button" class="chip active" onclick="toggleFormula('+9')">+9</button><button type="button" class="chip active" onclick="toggleFormula('+8')">+8</button><button type="button" class="chip active" onclick="toggleFormula('+7')">+7</button><button type="button" class="chip " onclick="toggleFormula('+6')">+6</button><button type="button" class="chip " onclick="toggleFormula('+5')">+5</button><button type="button" class="chip " onclick="toggleFormula('+4')">+4</button><button type="button" class="chip " onclick="toggleFormula('+3')">+3</button><button type="button" class="chip " onclick="toggleFormula('+2')">+2</button><button type="button" class="chip " onclick="toggleFormula('+1')">+1</button><button type="button" class="chip " onclick="toggleFormula('-9')">-9</button><button type="button" class="chip " onclick="toggleFormula('-8')">-8</button><button type="button" class="chip " onclick="toggleFormula('-7')">-7</button><button type="button" class="chip " onclick="toggleFormula('-6')">-6</button><button type="button" class="chip " onclick="toggleFormula('-5')">-5</button><button type="button" class="chip active" onclick="toggleFormula('-4')">-4</button><button type="button" class="chip " onclick="toggleFormula('-3')">-3</button><button type="button" class="chip active" onclick="toggleFormula('-2')">-2</button><button type="button" class="chip " onclick="toggleFormula('-1')">-1</button></div>
+              <div class="formula-note" id="formula-note">Активни формули: +9, +8, +7, -4, -2</div>
+            </div>
+          </div>
+
           <div class="group">
             <label>Диапазон на числата</label>
             <div class="row" id="range-group">
-              <button type="button" class="opt" data-val="1-9" onclick="setRange('1-9')">1–9</button>
+              <button type="button" class="opt active" data-val="1-9" onclick="setRange('1-9')">1–9</button>
               <button type="button" class="opt" data-val="10-99" onclick="setRange('10-99')">10–99</button>
-              <button type="button" class="opt active" data-val="100-999" onclick="setRange('100-999')">100–999</button>
+              <button type="button" class="opt" data-val="100-999" onclick="setRange('100-999')">100–999</button>
               <button type="button" class="opt" data-val="1000-9999" onclick="setRange('1000-9999')">1000–9999</button>
               <button type="button" class="opt" data-val="1-20" onclick="setRange('1-20')">1–20</button>
             </div>
@@ -207,40 +236,48 @@
     </section>
 
     <section id="screen-play" class="card stage hidden">
-      <div class="meta" id="play-meta">Задача 1 от 1 • Ред 5 / 5</div>
-      <div class="big-num" id="num-display">+135</div>
+      <div class="meta" id="play-meta">Задача 1 от 1 • Подготовка</div>
+      <div class="big-num countdown" id="num-display">3</div>
       <button type="button" class="btn-sec" onclick="abortGame()">Към настройки</button>
     </section>
 
     <section id="screen-answer" class="card stage hidden">
       <div class="meta" id="ans-meta">Задача 1 от 1</div>
       <div style="font-size:20px;font-weight:700">Въведи отговор:</div>
-      <input id="ans-input" class="ans-box" type="text" inputmode="numeric" autocomplete="off" disabled="">
-      <div class="hint-kb" id="ans-hint">Натиснете Enter за следваща задача</div>
+      <input id="ans-input" class="ans-box" type="text" inputmode="numeric" autocomplete="off">
+      <div class="hint-kb" id="ans-hint">Клавиатура: цифри 0–9, Backspace — трие, Esc — чисти, Enter — проверява</div>
       <div class="keypad" id="keypad"><button type="button" class="key">1</button><button type="button" class="key">2</button><button type="button" class="key">3</button><button type="button" class="key">4</button><button type="button" class="key">5</button><button type="button" class="key">6</button><button type="button" class="key">7</button><button type="button" class="key">8</button><button type="button" class="key">9</button><button type="button" class="key">C</button><button type="button" class="key">0</button><button type="button" class="key">⌫</button></div>
-      <div id="answer-feedback" class="feedback-box"><span class="bad">✘ Грешно.</span> Твоят отговор: <b>0</b> • Вярно: 412 +580 -281 -100 +135 = <b>746</b></div>
+      <div id="answer-feedback" class="feedback-box hidden"></div>
       <div>
-        <button type="button" class="btn-main hidden" id="btn-check" onclick="checkAnswer()">Провери</button>
-        <button type="button" class="btn-start" id="btn-next-task" onclick="advanceAfterFeedback()">Към обобщението</button>
+        <button type="button" class="btn-main" id="btn-check" onclick="checkAnswer()">Провери</button>
+        <button type="button" class="btn-start hidden" id="btn-next-task" onclick="advanceAfterFeedback()">Следваща задача</button>
         <button type="button" class="btn-sec" onclick="abortGame()">Меню</button>
       </div>
     </section>
 
     <section id="screen-summary" class="card stage hidden">
-      <h2 id="summary-title">Опитай пак!</h2>
-      <div id="summary-score" style="font-size:22px;margin:8px 0">Верни: <span class="bad">0 / 1</span></div>
-      <div class="summary-list" id="summary-list"><div class="summary-row"><span>#1: 34 -23 +73 -11 -21 = <b>52</b></span><span class="bad">✘ 0</span></div></div>
-      <button type="button" class="btn-main" id="next-series-btn" onclick="startSeries()">Нова задача</button>
+      <h2 id="summary-title">Резултат</h2>
+      <div id="summary-score" style="font-size:22px;margin:8px 0"></div>
+      <div class="summary-list" id="summary-list"></div>
+      <button type="button" class="btn-main" id="next-series-btn" onclick="startSeries()">Следваща серия</button>
       <button type="button" class="btn-sec" onclick="showScreen('screen-setup')">Настройки</button>
       <div class="hint-kb" style="margin-top:8px">Натиснете Enter за нова серия</div>
     </section>
   </div>
 
   <script>
+    const FORMULA_LIST = {
+      2: ["+4", "+3", "+2", "+1", "-4", "-3", "-2", "-1"],
+      3: ["+9", "+8", "+7", "+6", "+5", "+4", "+3", "+2", "+1", "-9", "-8", "-7", "-6", "-5", "-4", "-3", "-2", "-1"],
+      4: ["+4", "+3", "+2", "+1", "-4", "-3", "-2", "-1", "+9", "+8", "+7", "+6", "+5", "-9", "-8", "-7", "-6", "-5"]
+    };
+
     const state = {
       level: 1, range: "1-9", rows: 5, speed: 1, seriesTotal: 1,
       seriesIndex: 0, results: [], currentNumbers: [], timer: null,
-      streak: 0, best: 0, activeLogoTarget: null, awaitingNext: false
+      streak: 0, best: 0, activeLogoTarget: null, awaitingNext: false,
+      formulaMode: "all",
+      selectedFormulas: { 2: ["+4"], 3: ["+9"], 4: ["+4", "+9"] }
     };
 
     function loadStats() {
@@ -273,9 +310,65 @@
         b.classList.toggle("active", b.dataset[attr] === String(val));
       });
     }
+
+    function renderFormulaUI() {
+      const group = document.getElementById("formula-group");
+      const box = document.getElementById("formula-custom-box");
+      const sel = document.getElementById("formula-dropdown");
+      const chips = document.getElementById("formula-chips");
+      const note = document.getElementById("formula-note");
+
+      if (state.level === 1) {
+        group.classList.add("hidden");
+        return;
+      }
+      group.classList.remove("hidden");
+      box.classList.toggle("hidden", state.formulaMode !== "custom");
+
+      const available = FORMULA_LIST[state.level] || [];
+      const activeList = state.selectedFormulas[state.level] || [];
+
+      sel.innerHTML = `<option value="">— Избери формула от падащото меню (добавя/маха) —</option>` +
+        available.map(f => `<option value="${f}">${f} (${activeList.includes(f) ? "избрана" : "неизбрана"})</option>`).join("");
+
+      chips.innerHTML = available.map(f => {
+        const isAct = activeList.includes(f);
+        return `<button type="button" class="chip ${isAct ? "active" : ""}" onclick="toggleFormula('${f}')">${f}</button>`;
+      }).join("");
+
+      note.textContent = activeList.length
+        ? `Активни формули: ${activeList.join(", ")}`
+        : "Избери поне 1 формула от падащото меню или бутоните.";
+    }
+
+    function setFormulaMode(mode) {
+      state.formulaMode = mode;
+      activateGroup("formula-group", "mode", mode);
+      renderFormulaUI();
+    }
+
+    function toggleFormula(f) {
+      const list = state.selectedFormulas[state.level] || [];
+      const idx = list.indexOf(f);
+      if (idx >= 0) {
+        if (list.length > 1) list.splice(idx, 1);
+      } else {
+        list.push(f);
+      }
+      state.selectedFormulas[state.level] = list;
+      renderFormulaUI();
+    }
+
+    function onFormulaDropdownChange(val) {
+      if (!val) return;
+      toggleFormula(val);
+      document.getElementById("formula-dropdown").value = "";
+    }
+
     function setLevel(lvl) {
       state.level = lvl;
       document.querySelectorAll(".level-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.level) === lvl));
+      renderFormulaUI();
     }
     function setRange(v) { state.range = v; activateGroup("range-group", "val", v); }
     function setRows(v) { state.rows = Number(v); activateGroup("rows-group", "val", v); }
@@ -298,11 +391,19 @@
       return true;
     }
 
+    function classifyDigitStep(c, d) {
+      if (d === 0) return "none";
+      const n = c + d;
+      if (n < 0 || n > 9) return "invalid";
+      if (canDirectDigit(c, d)) return "direct";
+      const cHi = c >= 5 ? 1 : 0, nHi = n >= 5 ? 1 : 0;
+      if (cHi !== nHi) return "small5";
+      return "big10";
+    }
+
     function isDirectStep(sum, delta, maxResult) {
       const next = sum + delta;
       if (next < 0 || next > maxResult) return false;
-      if (state.level !== 1) return true;
-
       const sign = delta >= 0 ? 1 : -1;
       const absDelta = Math.abs(delta);
       const places = [1000, 100, 10, 1];
@@ -311,12 +412,40 @@
         const c = Math.floor(sum / place) % 10;
         const dMag = Math.floor(absDelta / place) % 10;
         if (dMag === 0) continue;
-
         const dSigned = sign * dMag;
-        if (c + dSigned < 0 || c + dSigned > 9) return false;
         if (!canDirectDigit(c, dSigned)) return false;
       }
       return true;
+    }
+
+    function isAllowedStep(sum, delta, maxResult) {
+      const next = sum + delta;
+      if (next < 0 || next > maxResult) return false;
+      if (state.level === 1) return isDirectStep(sum, delta, maxResult);
+      if (state.formulaMode === "all") return true;
+
+      const allowed = new Set(state.selectedFormulas[state.level] || []);
+      if (allowed.size === 0) return true;
+
+      const sign = delta >= 0 ? 1 : -1;
+      const absDelta = Math.abs(delta);
+      const places = [1000, 100, 10, 1];
+      let usedAnyFormula = false;
+
+      for (const place of places) {
+        const c = Math.floor(sum / place) % 10;
+        const dMag = Math.floor(absDelta / place) % 10;
+        if (dMag === 0) continue;
+        const dSigned = sign * dMag;
+        const kind = classifyDigitStep(c, dSigned);
+        if (kind === "invalid") return false;
+        if (kind === "small5" || kind === "big10") {
+          const label = (dSigned > 0 ? "+" : "") + dSigned;
+          if (!allowed.has(label)) return false;
+          usedAnyFormula = true;
+        }
+      }
+      return usedAnyFormula || Math.random() < 0.25;
     }
 
     function makeDirectNumber(minR, maxR) {
@@ -347,19 +476,19 @@
       const maxResult = maxR;
       const rand = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
 
-      for (let attempt = 0; attempt < 400; attempt++) {
+      for (let attempt = 0; attempt < 500; attempt++) {
         let sum = state.level === 1 ? makeDirectNumber(minR, maxR) : rand(minR, maxR);
         const nums = [sum];
         let ok = true;
 
         for (let i = 1; i < state.rows; i++) {
           const candidates = [];
-          for (let k = 0; k < 80; k++) {
+          for (let k = 0; k < 100; k++) {
             const mag = state.level === 1 ? makeDirectNumber(minR, maxR) : rand(minR, maxR);
             const sign = Math.random() < 0.55 ? 1 : -1;
             candidates.push(sign * mag);
           }
-          const pick = candidates.find(d => isDirectStep(sum, d, maxResult));
+          const pick = candidates.find(d => isAllowedStep(sum, d, maxResult));
           if (pick === undefined) { ok = false; break; }
           nums.push(pick);
           sum += pick;
@@ -568,7 +697,7 @@
       }
     });
 
-    buildKeypad(); loadStats();
+    buildKeypad(); loadStats(); renderFormulaUI();
   </script>
 
 </body></html>
